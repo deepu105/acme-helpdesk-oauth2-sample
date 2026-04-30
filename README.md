@@ -226,9 +226,101 @@ function fetchUserProfile(accessToken, ctx, cb) {
 }
 ```
 
-> 💡 **Note**: Auth0 injects `ctx.userinfo_endpoint` from the connection
-> configuration. If your tenant version doesn't expose it, hardcode
-> `https://<public-url>/userinfo` instead.
+> 💡 **Note**: Custom OAuth2 connections don't populate `ctx.userinfo_endpoint`
+> — hardcode `https://<public-url>/userinfo` in the script instead. The
+> snippet below uses a placeholder.
+
+## Alternative: register via the Auth0 CLI
+
+If you'd rather script the setup than click through the Dashboard (for CI,
+demos, or teardown/rebuild), the [Auth0 CLI](https://github.com/auth0/auth0-cli)
+can create the connection via the Management API.
+
+### Prerequisites
+
+- [Auth0 CLI](https://github.com/auth0/auth0-cli) installed
+- The sample app running on a public URL (`https://<PUBLIC_HOST>`)
+- [`jq`](https://jqlang.org/) for JSON prettifying
+
+This recipe creates the **connection only**. After it runs, use
+`auth0-tv init` (or re-run it) to handle the Token Vault plumbing —
+enabling the connection on your application, configuring MRRT, client
+grants, and My Account API scopes.
+
+### Log in with the scopes needed to manage connections
+
+The default `auth0 login` token doesn't include `create:connections`. Re-login
+with the scopes you need:
+
+```bash
+auth0 login --scopes "create:connections,update:connections,read:connections,delete:connections"
+```
+
+### Create the connection
+
+Write the payload to a file — the `fetchUserProfile` script needs newlines
+preserved, so a here-doc is cleaner than an inline `--data` string:
+
+```bash
+cat > /tmp/acme-connection.json <<JSON
+{
+  "name": "acme-helpdesk",
+  "strategy": "oauth2",
+  "connected_accounts": { "active": true },
+  "options": {
+    "client_id": "auth0-custom-oauth2",
+    "client_secret": "<OAUTH2_CLIENT_SECRET from .env.local>",
+    "authorizationURL": "https://<PUBLIC_HOST>/authorize",
+    "tokenURL": "https://<PUBLIC_HOST>/token",
+    "scope": "openid profile read:tickets write:tickets",
+    "scripts": {
+      "fetchUserProfile": "function fetchUserProfile(accessToken, ctx, cb) {\n  request.get(\n    {\n      url: 'https://<PUBLIC_HOST>/userinfo',\n      headers: { Authorization: 'Bearer ' + accessToken },\n      json: true\n    },\n    function(err, _res, body) {\n      if (err) return cb(err);\n      cb(null, {\n        user_id: body.user_id,\n        email: body.email,\n        name: body.name\n      });\n    }\n  );\n}"
+    }
+  }
+}
+JSON
+
+auth0 api post connections --data "$(cat /tmp/acme-connection.json)" | jq '{id, name, strategy, connected_accounts}'
+```
+
+Expected output:
+
+```json
+{
+  "id": "con_xxxxxxxxxxxxxxxx",
+  "name": "acme-helpdesk",
+  "strategy": "oauth2",
+  "connected_accounts": { "active": true }
+}
+```
+
+> ⚠️ **Gotcha**: `connected_accounts.active` must be at the **top level** of
+> the connection object — **not** under `options`. The Management API
+> silently accepts `options.connected_accounts.active: true` but the My
+> Account API's `/me/v1/connected-accounts/connect` endpoint won't recognize
+> it and the flow fails with `"The specified connection does not support
+> connected accounts or is not active"`. If your connection was created
+> without the top-level flag, patch it:
+>
+> ```bash
+> auth0 api patch "connections/<CONNECTION_ID>" \
+>   --data '{"connected_accounts":{"active":true}}'
+> ```
+
+### Verify
+
+```bash
+auth0 api get "connections/<CONNECTION_ID>" \
+  | jq '{name, top_connected_accounts: .connected_accounts, options_scope: .options.scope, enabled_clients}'
+```
+
+Then run `auth0-tv connect acme-helpdesk --scopes "openid,profile,read:tickets,write:tickets" --allowed-domains "<PUBLIC_HOST>"` to drive the user consent flow.
+
+### Teardown
+
+```bash
+auth0 api delete "connections/<CONNECTION_ID>"
+```
 
 ## Project layout
 
