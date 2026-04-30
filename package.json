@@ -1,0 +1,27 @@
+{
+  "name": "acme-helpdesk-oauth2-sample",
+  "version": "0.1.0",
+  "description": "Sample OAuth2 provider + ticket API for the Auth0 Token Vault custom OAuth2 tutorial.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "better-sqlite3": "^11.3.0",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.1",
+    "express-session": "^1.18.1",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3"
+  }
+}

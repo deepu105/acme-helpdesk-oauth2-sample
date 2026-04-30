@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Acme Helpdesk — Authorize access</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 4rem auto; padding: 0 1rem; color: #1a1a1a; }
+      h1 { font-size: 1.25rem; margin-bottom: 0.25rem; }
+      .sub { color: #666; font-size: 0.875rem; margin-bottom: 1.5rem; }
+      .client { background: #f6f6f6; padding: 0.75rem 1rem; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 0.875rem; }
+      ul { list-style: none; padding: 0; margin: 1rem 0 2rem; }
+      li { padding: 0.5rem 0; border-bottom: 1px solid #eee; font-size: 0.9375rem; }
+      li code { background: #f0f0f0; padding: 0.1rem 0.35rem; border-radius: 3px; font-size: 0.8125rem; }
+      .buttons { display: flex; gap: 0.75rem; }
+      button { flex: 1; padding: 0.6rem 1.2rem; font-size: 1rem; border: 0; border-radius: 4px; cursor: pointer; }
+      .allow { background: #111; color: white; }
+      .deny { background: #eee; color: #333; }
+    </style>
+  </head>
+  <body>
+    <h1>Authorize access</h1>
+    <div class="sub">The following application is requesting access to your Acme Helpdesk account:</div>
+    <div class="client"><%= clientId %></div>
+    <p>It will be able to:</p>
+    <ul>
+      <% scopes.forEach(function(scope) { %>
+        <li>
+          <code><%= scope %></code>
+          <% if (scope === 'openid' || scope === 'profile') { %> — read your basic profile
+          <% } else if (scope === 'read:tickets') { %> — read tickets you can see
+          <% } else if (scope === 'write:tickets') { %> — create and update tickets on your behalf
+          <% } %>
+        </li>
+      <% }) %>
+    </ul>
+    <form method="post" action="/authorize/consent">
+      <div class="buttons">
+        <button class="deny" type="submit" name="decision" value="deny">Deny</button>
+        <button class="allow" type="submit" name="decision" value="allow">Allow</button>
+      </div>
+    </form>
+  </body>
+</html>
