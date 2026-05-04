@@ -410,6 +410,12 @@ src/
 └── views/
     ├── login.ejs
     └── consent.ejs
+
+skills/
+└── acme-helpdesk/
+    └── SKILL.md               Claude Code skill documenting this
+                               API. Copy to ~/.claude/skills/ to let
+                               an agent use /tickets without guessing
 ```
 
 ## License
