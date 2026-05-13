@@ -26,11 +26,16 @@ An Express app that exposes:
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) 20+
+- [Node.js](https://nodejs.org/) 20–24 (22 LTS recommended). The repo ships
+  a `.tool-versions` and `.nvmrc` pinned to Node 22 so [mise](https://mise.jdx.dev/),
+  [asdf](https://asdf-vm.com/), [nvm](https://github.com/nvm-sh/nvm), or
+  [fnm](https://github.com/Schniz/fnm) will switch automatically on `cd`.
+  Node 25+ isn't supported yet because `better-sqlite3`'s prebuilt binaries
+  don't cover it.
 - [Bun](https://bun.sh/) (recommended) or npm
-- An [Auth0 account](https://auth0.com/signup) — only needed when you wire
-  it up as a custom OAuth2 connection (the sample runs fine standalone
-  against `curl`).
+- An [Auth0 account](https://auth0.com/signup). Only needed when you wire it
+  up as a custom OAuth2 connection (the sample runs fine standalone against
+  `curl`).
 
 ## Quick start
 
